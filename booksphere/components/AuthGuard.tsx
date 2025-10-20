@@ -1,45 +1,24 @@
-import React, { ReactNode, useEffect } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
-import { useRouter, useSegments } from 'expo-router';
-import { useAuth } from '../contexts/AuthContext';
+// components/AuthGuard.tsx
+import React from 'react';
+import { useAuth } from '../contexts/AuthContext';  // Adjust if contexts is elsewhere
+import { Redirect } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
 
-interface AuthGuardProps {
-  children: ReactNode;
-}
-
-export function AuthGuard({ children }: AuthGuardProps) {
+export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
-  const segments = useSegments();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (isLoading) return;
-
-    const inAuthGroup = segments[0] === '(auth)';
-
-    if (!user && !inAuthGroup) {
-      router.replace('/(auth)/signIn');
-    } else if (user && inAuthGroup) {
-      router.replace('/(tabs)');
-    }
-  }, [user, isLoading, segments, router]);
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#0a7ea4" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" />
       </View>
     );
   }
 
-  return <>{children}</>;
-}
+  if (!user) {
+    return <Redirect href="/(auth)/signIn" />;
+  }
 
-const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-});
+  // Logged in: Redirect to profile
+  return <Redirect href="/(tabs)/profile" />;
+}

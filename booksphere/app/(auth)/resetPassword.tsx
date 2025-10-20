@@ -1,18 +1,29 @@
 // app/(auth)/resetPassword.tsx
 import React, { useState, useEffect } from "react";
 import { View, TextInput, Button, Text, Alert, StyleSheet } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import * as Linking from 'expo-linking';
+import { confirmPasswordReset } from 'firebase/auth';
+import { auth } from '../../config/firebase';  // Adjust path if config is elsewhere
+import { useRouter } from 'expo-router';  // Added import for router
 
 export default function ResetPassword() {
-  const router = useRouter();
-  const { token, id } = useLocalSearchParams() as { token?: string; id?: string };
+  const router = useRouter();  // Now defined
+  const [code, setCode] = useState('');
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // If no token/id in URL, tell user
-    if (!token || !id) {
-      Alert.alert("Invalid reset link", "Missing token or id in URL.");
+    const url = Linking.useURL();
+    if (url) {
+      const { queryParams } = Linking.parse(url);
+      if (queryParams && 'oobCode' in queryParams) {
+        const oobCode = queryParams.oobCode as string;
+        setCode(oobCode);
+      } else {
+        Alert.alert("Invalid reset link", "Missing reset code in URL.");
+      }
+    } else {
+      Alert.alert("Invalid reset link", "No URL provided.");
     }
   }, []);
 
@@ -20,16 +31,14 @@ export default function ResetPassword() {
     if (!password || password.length < 6) {
       return Alert.alert("Error", "Password must be at least 6 characters.");
     }
+    if (!code) {
+      return Alert.alert("Error", "Missing reset code.");
+    }
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/api/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, token, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed");
-      Alert.alert("Success", data.message || "Password reset successful");
+      await confirmPasswordReset(auth, code, password);
+      Alert.alert("Success", "Password reset successful");
+      // Redirect to signIn after success
       router.replace("/(auth)/signIn");
     } catch (err: any) {
       Alert.alert("Error", err.message || "Request failed");
@@ -41,7 +50,6 @@ export default function ResetPassword() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Reset password</Text>
-      <Text>Password for user id: {id}</Text>
       <TextInput
         placeholder="New password"
         secureTextEntry

@@ -1,104 +1,56 @@
+// just for testing initial features
+
+import { router } from 'expo-router';
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { useAuth } from '../../contexts/AuthContext';
-import { Colors } from '../../constants/theme';
+import { SafeAreaView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/Themed';
 
 export default function HomeScreen() {
-  const { user, signOut } = useAuth();
-
-  const handleSignOut = () => {
-    Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Sign Out', style: 'destructive', onPress: signOut },
-      ]
-    );
-  };
-
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>Welcome to BookSphere!</Text>
-        <Text style={styles.subtitle}>
-          Hello, {user?.firstName} {user?.lastName}!
-        </Text>
-        <Text style={styles.description}>
-          You are successfully signed in to your BookSphere account.
-        </Text>
-        
-        <View style={styles.userInfo}>
-          <Text style={styles.infoLabel}>Email:</Text>
-          <Text style={styles.infoValue}>{user?.email}</Text>
-        </View>
-
-        <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
-          <Text style={styles.signOutButtonText}>Sign Out</Text>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.quickActions}>
+        <TouchableOpacity style={styles.actionButton} onPress={() => router.push('/create/post')}>
+          <Text style={styles.actionText}>Create Post</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton} onPress={() => router.push('/create/club')}>
+          <Text style={styles.actionText}>Create Club</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  // Layout
   container: {
     flex: 1,
-    backgroundColor: Colors.light.background,
+    backgroundColor: '#fff',
   },
-  content: {
+
+  // Quick actions section
+  quickActions: {
+    flexDirection: 'row',
+    gap: 12,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+  },
+
+  // Buttons
+  actionButton: {
     flex: 1,
-    justifyContent: 'center',
+    flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 16,
-    color: Colors.light.text,
-  },
-  subtitle: {
-    fontSize: 20,
-    textAlign: 'center',
-    marginBottom: 8,
-    color: Colors.light.text,
-  },
-  description: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginBottom: 32,
-    color: Colors.light.icon,
-    lineHeight: 24,
-  },
-  userInfo: {
-    backgroundColor: '#f8f9fa',
+    justifyContent: 'center',
+    backgroundColor: '#0a7ea4',
+    borderRadius: 8,
     padding: 16,
-    borderRadius: 8,
-    marginBottom: 32,
-    width: '100%',
-    maxWidth: 300,
+    gap: 8,
   },
-  infoLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.light.icon,
-    marginBottom: 4,
-  },
-  infoValue: {
-    fontSize: 16,
-    color: Colors.light.text,
-  },
-  signOutButton: {
-    backgroundColor: '#e74c3c',
-    paddingHorizontal: 32,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  signOutButtonText: {
+
+  // Text
+  actionText: {
     color: '#fff',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: 'bold',
   },
 });
